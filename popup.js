@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', function() {
   };
   // Tạo nhóm tab
     createGroup.onclick = function() {
-    const groupName = prompt("Nhập tên nhóm:", "Nhóm Mới");
+    const groupName = prompt("Đánh dấu tag:", "Nhóm tag");
     chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
       chrome.tabs.group({tabIds: tabs.map(t => t.id)}, function(groupId) {
         chrome.tabGroups.update(groupId, {title: groupName});
