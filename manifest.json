@@ -4,7 +4,8 @@
   "version": "1.0",
   "description": "Extension quản lý tab đơn giản: liệt kê, chuyển và đóng tab.",
   "permissions": [
-    "tabs"
+    "tabs",
+    "tabGroups"
   ],
   "action": {
     "default_popup": "popup.html"

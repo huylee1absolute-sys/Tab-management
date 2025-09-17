@@ -27,11 +27,17 @@ li {
   border-radius: 5px;
   cursor: pointer;
   transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
 }
 
 li:hover {
   background-color: #3498db;
   color: #fff;
+}
+
+li input[type="checkbox"] {
+  margin-right: 10px;
 }
 
 button {
@@ -49,4 +55,21 @@ button {
 
 button:hover {
   background-color: #c0392b;
+}
+
+button#createGroup {
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px;
+  background-color: #2ecc71;
+  border: none;
+  border-radius: 5px;
+  color: #fff;
+  font-size: 1em;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+button#createGroup:hover {
+  background-color: #27ae60;
 }
