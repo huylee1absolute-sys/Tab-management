@@ -66,3 +66,7 @@ button#createGroup {
 button#createGroup:hover {
   background-color: #27ae60;
 }
+/* Style cua phan addTab */
+#addTab {
+  background-color: #31463a;
+}

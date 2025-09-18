@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const closeSelected = document.getElementById('closeSelected');
   const createGroup = document.getElementById('createGroup');
   const notification = document.getElementById('notification');
+  const addTab = document.getElementById('addTab');
 
   // Liệt kê tất cả tab đang mở
   chrome.tabs.query({}, function(tabs) {
@@ -38,5 +39,10 @@ document.addEventListener('DOMContentLoaded', function() {
         }
       });
     });
+  };
+  // Thêm tab mới
+  addTab.onclick = function() {
+    chrome.tabs.create({url: 'https://www.google.com'}); 
+    // Bạn có thể thay link mặc định, hoặc để url: 'chrome://newtab/' để mở tab trắng
   };
 });
