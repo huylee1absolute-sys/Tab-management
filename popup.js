@@ -30,10 +30,12 @@ document.addEventListener('DOMContentLoaded', function() {
   };
   // Tạo nhóm tab
     createGroup.onclick = function() {
-    const groupName = prompt("Đánh dấu tag:", "Nhóm tag");
+    const groupName = prompt("Đánh dấu Tag:", "Tag Mới");
     chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
       chrome.tabs.group({tabIds: tabs.map(t => t.id)}, function(groupId) {
-        chrome.tabGroups.update(groupId, {title: groupName});
+        if (groupId !== -1) {
+          chrome.tabGroups.update(groupId, {title: groupName});
+        }
       });
     });
   };
