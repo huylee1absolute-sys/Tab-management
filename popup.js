@@ -11,6 +11,8 @@ document.addEventListener('DOMContentLoaded', function() {
       }
       tabs.forEach(tab => {
         const li = document.createElement('li');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
         li.textContent = tab.title;
         li.onclick = () => {
           // Chuyển sang tab được chọn
@@ -19,6 +21,7 @@ document.addEventListener('DOMContentLoaded', function() {
         tabList.appendChild(li);
       });
     });
+
   // Đóng tab hiện tại
   closeSelected.onclick = function() {
     chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
