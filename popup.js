@@ -56,6 +56,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const tagSpan = document.createElement('span');
                 tagSpan.textContent = ` (Tag: ${groupTitle})`;
                 tagSpan.className = 'tag-indicator'; // Sử dụng class để style
+                tagSpan.style.color = 'red';
                 titleSpan.appendChild(tagSpan);
               }
               li.appendChild(checkbox);
