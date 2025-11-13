@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const closeSelected = document.getElementById('closeSelected');
   const createGroup = document.getElementById('createGroup');
   const notification = document.getElementById('notification');
+  const manageGroups = document.getElementById('manageGroups');
   let selectedTabIds = []; // Mảng lưu ID của tab được chọn
 
   // Hàm lấy tên nhóm dựa trên groupId
@@ -108,3 +109,53 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   };
 });
+
+// Quản lý nhóm tag
+manageGroups.onclick = function() {
+  chrome.tabGroups.query({}, function(groups) {
+    console.log(groups);
+    if (groups.length === 0) {
+      alert("Không có nhóm tag nào để quản lý!");
+      return;
+    }
+    const groupId = parseInt(prompt("Nhập ID của nhóm tag để quản lý (xem console để lấy ID):"));
+    if (isNaN(groupId) || groupId === -1) {
+      alert("ID không hợp lệ!");
+      return;
+    }
+    const action = prompt("Chọn hành động (rename/delete/toggle):");
+    if (action === "rename") {
+      const newName = prompt("Nhập tên mới cho tag:");
+      if (newName) {
+        chrome.tabGroups.update(groupId, {title: newName}, function() {
+          if (chrome.runtime.lastError) {
+            alert("Lỗi đổi tên: " + chrome.runtime.lastError.message);
+          } else {
+            loadTabs();
+            alert("Đổi tên tag thành công!");
+          }
+        });
+      }
+    } else if (action === "delete") {
+      chrome.tabGroups.ungroup(groupId, function() {
+        if (chrome.runtime.lastError) {
+          alert("Lỗi xóa tag: " + chrome.runtime.lastError.message);
+        } else {
+          loadTabs();
+          alert("Xóa tag thành công!");
+        }
+      });
+    } else if (action === "toggle") {
+      chrome.tabGroups.get(groupId, function(group) {
+        if (group) {
+          chrome.tabGroups.update(groupId, {collapsed: !group.collapsed}, function() {
+            loadTabs();
+            alert("Đã " + (group.collapsed ? "mở" : "thu gọn") + " tag!");
+          });
+        }
+      });
+    } else {
+      alert("Hành động không hợp lệ! Chọn 'rename', 'delete', hoặc 'toggle'.");
+    }
+  });
+};
