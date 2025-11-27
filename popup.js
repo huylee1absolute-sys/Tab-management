@@ -128,39 +128,73 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   };
 
-  // === QUẢN LÝ NHÓM TAG (giữ nguyên + cải thiện) ===
-  manageGroupsBtn.onclick = function () {
-    chrome.tabGroups.query({}, groups => {
-      if (groups.length === 0) {
-        alert('Hiện chưa có nhóm tag nào.');
-        return;
-      }
+ // === QUẢN LÝ TAG SIÊU DỄ - KHÔNG CẦN GÕ ID DÀI NỮA ===
+manageGroupsBtn.onclick = function () {
+  chrome.tabGroups.query({}, groups => {
+    if (groups.length === 0) {
+      alert('Hiện chưa có tag nào để quản lý cả!');
+      return;
+    }
 
-      let msg = 'Danh sách nhóm tag (ID - Tên - Số tab):\n\n';
-      groups.forEach(g => {
-        msg += `${g.id} - ${g.title || '(không tên)'} - ${g.tabIds?.length || 0} tab ${g.collapsed ? '(đã thu gọn)' : ''}\n`;
-      });
-      alert(msg);
+    // Tạo danh sách đánh số thứ tự đẹp đẽ
+    let message = '📋 DANH SÁCH TAG HIỆN TẠI:\n\n';
+    groups.forEach((g, index) => {
+      const status = g.collapsed ? '🔽 (đã thu gọn)' : '🔓 (đang mở)';
+      message += `${index + 1}. [${g.title || 'Chưa đặt tên'}] → ${g.tabIds?.length || 0} tab ${status}\n`;
+    });
+    message += '\n👉 Nhập số thứ tự (1, 2, 3...) của tag muốn quản lý:';
 
-      const id = parseInt(prompt('Nhập ID nhóm để quản lý:'));
-      if (!id || isNaN(id)) return;
+    const choice = parseInt(prompt(message));
+    if (!choice || choice < 1 || choice > groups.length) {
+      alert('Số không hợp lệ!');
+      return;
+    }
 
-      const action = prompt('Hành động (rename / delete / toggle / ungroup):').toLowerCase();
+    const selectedGroup = groups[choice - 1];  // Lấy đúng nhóm theo số thứ tự
 
-      if (action === 'rename') {
-        const newName = prompt('Tên mới:');
-        if (newName) chrome.tabGroups.update(id, { title: newName }, () => loadTabs());
+    const action = prompt(
+      `Đã chọn tag: "${selectedGroup.title || 'Chưa đặt tên'}"\n\n` +
+      `Chọn hành động:\n` +
+      `• rename → Đổi tên\n` +
+      `• delete → Xóa tag (giữ lại tab)\n` +
+      `• toggle → Thu gọn / Mở rộng\n` +
+      `• color  → Đổi màu tag`,
+      'rename'
+    ).toLowerCase().trim();
 
-      } else if (action === 'delete' || action === 'ungroup') {
-        chrome.tabs.ungroup(groups.find(g => g.id === id)?.tabIds || [], () => loadTabs());
-
-      } else if (action === 'toggle') {
-        chrome.tabGroups.get(id, g => {
-          chrome.tabGroups.update(id, { collapsed: !g.collapsed }, () => loadTabs());
+    if (action === 'rename') {
+      const newName = prompt('Nhập tên mới:', selectedGroup.title || '');
+      if (newName) {
+        chrome.tabGroups.update(selectedGroup.id, { title: newName }, () => {
+          alert('Đổi tên thành công!');
+          loadTabs();
         });
       }
-    });
-  };
+
+    } else if (action === 'delete') {
+      if (confirm(`Xóa tag "${selectedGroup.title || 'Chưa đặt tên'}"?\nCác tab vẫn được giữ lại.`)) {
+        chrome.tabs.ungroup(selectedGroup.tabIds || [], () => {
+          alert('Đã xóa tag!');
+          loadTabs();
+        });
+      }
+
+    } else if (action === 'toggle') {
+      chrome.tabGroups.update(selectedGroup.id, { collapsed: !selectedGroup.collapsed }, () => {
+        loadTabs();
+      });
+
+    } else if (action === 'color') {
+      const color = prompt(
+        'Chọn màu (grey, blue, red, yellow, green, pink, purple, cyan, orange):',
+        'blue'
+      );
+      if (color) {
+        chrome.tabGroups.update(selectedGroup.id, { color: color }, () => loadTabs());
+      }
+    }
+  });
+};
 
   // Khởi chạy lần đầu
   loadTabs();
